@@ -1405,9 +1405,10 @@
                     <div class="py-2 border-b border-gray-100">
                         <div class="flex justify-between items-center">
                             <span class="font-bold text-gray-800">${n.type === 'EMAIL' ? '📧 EMAIL' : '📱 SMS'} → ${n.to}</span>
-                            <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-mono">${n.mode}</span>
+                            <span class="px-2 py-0.5 rounded ${n.error ? 'bg-amber-50 text-amber-700' : 'bg-blue-50 text-blue-700'} font-mono">${n.mode}</span>
                         </div>
                         <p class="text-gray-500 mt-1">${n.subject}: ${n.summary.slice(0, 90)}${n.summary.length > 90 ? '...' : ''}</p>
+                        ${n.error ? `<p class="text-red-600 text-xs mt-1 font-medium">Gateway notice: ${n.error}</p>` : ''}
                     </div>
                 `).join('');
             } catch (e) {
