@@ -152,12 +152,15 @@ class EmailService {
     }
 
     async sendEmail({ to, subject, text, html }) {
+        let lastError = null;
+
         if (this.isResendConfigured()) {
             try {
                 const res = await this._sendViaResend({ to, subject, text, html: html || `<pre>${text}</pre>` });
                 this._recordLog({ type: 'EMAIL', to, subject, summary: text, mode: res.mode });
                 return res;
             } catch (err) {
+                lastError = err.message;
                 console.warn('Resend email failed, falling back to sandbox:', err.message);
             }
         }
@@ -168,6 +171,7 @@ class EmailService {
                 this._recordLog({ type: 'EMAIL', to, subject, summary: text, mode: res.mode });
                 return res;
             } catch (err) {
+                lastError = err.message;
                 console.warn('SMTP email failed, falling back to sandbox:', err.message);
             }
         }
@@ -177,14 +181,16 @@ class EmailService {
         console.log(`To: ${to}`);
         console.log(`Subject: ${subject}`);
         console.log(`Body:\n${text}`);
+        if (lastError) console.log(`Gateway Error: ${lastError}`);
         console.log(`========================================\n`);
 
         const sandboxRes = {
             success: true,
             mode: 'EMAIL_SANDBOX',
-            messageId: `EM_SANDBOX_${Date.now()}`
+            messageId: `EM_SANDBOX_${Date.now()}`,
+            ...(lastError ? { error: lastError } : {})
         };
-        this._recordLog({ type: 'EMAIL', to, subject, summary: text, mode: sandboxRes.mode });
+        this._recordLog({ type: 'EMAIL', to, subject, summary: text, mode: sandboxRes.mode, ...(lastError ? { error: lastError } : {}) });
         return sandboxRes;
     }
 }

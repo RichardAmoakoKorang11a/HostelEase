@@ -109,7 +109,7 @@ class SMSService {
                 res.on('end', () => {
                     try {
                         const data = JSON.parse(raw || '{}');
-                        if (res.statusCode >= 200 && res.statusCode < 300) {
+                        if (res.statusCode >= 200 && res.statusCode < 300 && data.status !== 'error') {
                             resolve({ success: true, mode: 'ARKESEL_LIVE', messageId: `ARK_${Date.now()}` });
                         } else {
                             reject(new Error(data.message || `Arkesel HTTP ${res.statusCode}`));
@@ -128,12 +128,15 @@ class SMSService {
     }
 
     async sendSMS(phoneNumber, message) {
+        let lastError = null;
+
         if (this.isArkeselConfigured()) {
             try {
                 const res = await this._sendViaArkesel(phoneNumber, message);
                 this._recordLog({ type: 'SMS', to: phoneNumber, subject: 'SMS Alert', summary: message, mode: res.mode });
                 return res;
             } catch (err) {
+                lastError = err.message;
                 console.warn('Arkesel SMS failed, falling back to sandbox:', err.message);
             }
         }
@@ -144,6 +147,7 @@ class SMSService {
                 this._recordLog({ type: 'SMS', to: phoneNumber, subject: 'SMS Alert', summary: message, mode: res.mode });
                 return res;
             } catch (err) {
+                lastError = err.message;
                 console.warn('Twilio SMS failed, falling back to sandbox:', err.message);
             }
         }
@@ -152,14 +156,16 @@ class SMSService {
         console.log(`[SMS SANDBOX GATEWAY DISPATCH]`);
         console.log(`To: ${phoneNumber}`);
         console.log(`Message: ${message}`);
+        if (lastError) console.log(`Gateway Error: ${lastError}`);
         console.log(`========================================\n`);
 
         const sandboxRes = {
             success: true,
             mode: 'SMS_SANDBOX',
-            messageId: `SM_SANDBOX_${Date.now()}`
+            messageId: `SM_SANDBOX_${Date.now()}`,
+            ...(lastError ? { error: lastError } : {})
         };
-        this._recordLog({ type: 'SMS', to: phoneNumber, subject: 'SMS Alert', summary: message, mode: sandboxRes.mode });
+        this._recordLog({ type: 'SMS', to: phoneNumber, subject: 'SMS Alert', summary: message, mode: sandboxRes.mode, ...(lastError ? { error: lastError } : {}) });
         return sandboxRes;
     }
 }
