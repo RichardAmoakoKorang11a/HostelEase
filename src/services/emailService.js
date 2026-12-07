@@ -81,9 +81,23 @@ class EmailService {
             const user = (process.env.SMTP_USER || '').trim();
             const pass = (process.env.SMTP_PASS || '').replace(/\s+/g, '');
 
-            const socket = tls.connect({ host, port, servername: host, timeout: 10000 });
+            const socket = tls.connect({ host, port, servername: host, timeout: 25000 });
             let step = 0;
             let buffer = '';
+            let settled = false;
+
+            const finishResolve = (val) => {
+                if (settled) return;
+                settled = true;
+                socket.setTimeout(0);
+                resolve(val);
+            };
+            const finishReject = (err) => {
+                if (settled) return;
+                settled = true;
+                socket.setTimeout(0);
+                reject(err);
+            };
 
             const sendLine = (line) => socket.write(`${line}\r\n`);
 
@@ -98,7 +112,7 @@ class EmailService {
 
                 if (code >= 400) {
                     socket.end();
-                    return reject(new Error(`SMTP Error (${code}): ${lastLine}`));
+                    return finishReject(new Error(`SMTP Error (${code}): ${lastLine}`));
                 }
 
                 if (step === 0 && code === 220) {
@@ -139,15 +153,15 @@ class EmailService {
                     step = 9;
                     sendLine('QUIT');
                     socket.end();
-                    resolve({ success: true, mode: 'SMTP_LIVE', messageId: `SMTP_${Date.now()}` });
+                    finishResolve({ success: true, mode: 'SMTP_LIVE', messageId: `SMTP_${Date.now()}` });
                 }
             });
 
             socket.on('timeout', () => {
                 socket.destroy();
-                reject(new Error('SMTP connection timed out'));
+                finishReject(new Error('SMTP connection timed out'));
             });
-            socket.on('error', reject);
+            socket.on('error', finishReject);
         });
     }
 
