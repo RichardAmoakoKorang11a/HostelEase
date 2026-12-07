@@ -369,6 +369,9 @@
                 <button onclick="switchPortal('hub')" class="bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold px-3 py-2 rounded-lg border border-blue-600 transition">
                     &larr; Portals
                 </button>
+                <button onclick="openAddHostelModal()" class="bg-blue-500 hover:bg-blue-600 text-white text-xs font-bold px-3 py-2 rounded-lg shadow-sm transition flex items-center gap-1">
+                    <span>🏨</span> Add Hostel
+                </button>
                 <button onclick="openAddModal()" class="bg-green-500 hover:bg-green-600 text-white text-xs font-bold px-3 py-2 rounded-lg shadow-sm transition flex items-center gap-1">
                     <span>➕</span> Add Room
                 </button>
@@ -380,6 +383,20 @@
     </header>
 
     <main class="max-w-6xl mx-auto px-4 py-8">
+        <!-- Campus Hostels Management -->
+        <div class="mb-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+                <h2 class="text-xl font-bold text-gray-800">Campus Hostels Management</h2>
+                <p class="text-sm text-gray-500">Add, edit, or delete campus hostels before assigning rooms.</p>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="openAddHostelModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 py-2 rounded-lg font-medium transition">
+                    🏨 Add Hostel
+                </button>
+            </div>
+        </div>
+        <div id="hostelContainer" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8"></div>
+
         <div class="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
                 <h2 class="text-xl font-bold text-gray-800">Campus Rooms & Inventory Management</h2>
@@ -559,6 +576,43 @@
             </div>
         </div>
 
+        <!-- Add / Edit Hostel Modal -->
+        <div id="hostelFormModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+            <div class="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl mx-4">
+                <div class="flex justify-between items-center border-b pb-3 mb-4">
+                    <h3 id="hostelFormTitle" class="text-lg font-bold text-gray-900">Add New Hostel</h3>
+                    <button onclick="closeHostelFormModal()" class="text-gray-400 hover:text-gray-600 text-xl font-bold">&times;</button>
+                </div>
+
+                <form id="hostelForm" onsubmit="saveHostel(event)">
+                    <input type="hidden" id="hostelFormId">
+                    <div class="mb-4">
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Hostel Name</label>
+                        <input type="text" id="formHostelName" required placeholder="e.g., Mensah Sarbah Hall" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Campus Location</label>
+                        <input type="text" id="formHostelLocation" required placeholder="e.g., Central Campus" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Gender Type</label>
+                        <select id="formHostelGender" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="MIXED">MIXED</option>
+                            <option value="MALE">MALE</option>
+                            <option value="FEMALE">FEMALE</option>
+                        </select>
+                    </div>
+
+                    <div class="flex justify-end gap-3">
+                        <button type="button" onclick="closeHostelFormModal()" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-100 text-sm font-medium transition">Cancel</button>
+                        <button type="submit" id="saveHostelButton" class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-5 py-2 rounded-lg text-sm transition">Save Hostel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
     <script>
         let currentReference = null;
         let allHostels = [];
@@ -575,9 +629,108 @@
                 const apptSelect = document.getElementById('apptHostel');
                 if (select) select.innerHTML = htmlOpts;
                 if (apptSelect) apptSelect.innerHTML = htmlOpts;
+                renderHostelsAdmin();
             } catch (err) {
                 console.error("Failed to load hostels:", err);
             }
+        }
+
+        function renderHostelsAdmin() {
+            const container = document.getElementById('hostelContainer');
+            if (!container) return;
+            if (!allHostels || allHostels.length === 0) {
+                container.innerHTML = '<div class="col-span-full bg-white rounded-xl p-4 border border-gray-200 text-sm text-gray-500">No hostels added yet. Click "Add Hostel" to create one.</div>';
+                return;
+            }
+            container.innerHTML = allHostels.map(h => `
+                <div class="bg-white rounded-xl p-4 border border-gray-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start gap-2 mb-1">
+                            <h3 class="font-bold text-gray-900">${h.name}</h3>
+                            <span class="px-2 py-0.5 text-xs rounded-full font-semibold bg-blue-50 text-blue-700">${h.gender_type}</span>
+                        </div>
+                        <p class="text-xs text-gray-500">📍 ${h.campus_location}</p>
+                    </div>
+                    <div class="flex gap-2 mt-3 pt-2 border-t border-gray-100">
+                        <button onclick="openEditHostelModal(${h.id})" class="flex-1 text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-1.5 rounded-md transition">✏️ Edit</button>
+                        <button onclick="deleteHostel(${h.id})" class="flex-1 text-xs bg-red-50 hover:bg-red-100 text-red-600 font-semibold py-1.5 rounded-md transition">🗑️ Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openAddHostelModal() {
+            document.getElementById('hostelFormTitle').innerText = 'Add New Hostel';
+            document.getElementById('saveHostelButton').innerText = 'Create Hostel';
+            document.getElementById('hostelFormId').value = '';
+            document.getElementById('formHostelName').value = '';
+            document.getElementById('formHostelLocation').value = '';
+            document.getElementById('formHostelGender').value = 'MIXED';
+            document.getElementById('hostelFormModal').classList.remove('hidden');
+        }
+
+        function openEditHostelModal(id) {
+            const hostel = allHostels.find(h => h.id === id);
+            if (!hostel) return;
+            document.getElementById('hostelFormTitle').innerText = `Edit Hostel: ${hostel.name}`;
+            document.getElementById('saveHostelButton').innerText = 'Update Hostel';
+            document.getElementById('hostelFormId').value = hostel.id;
+            document.getElementById('formHostelName').value = hostel.name;
+            document.getElementById('formHostelLocation').value = hostel.campus_location;
+            document.getElementById('formHostelGender').value = hostel.gender_type || 'MIXED';
+            document.getElementById('hostelFormModal').classList.remove('hidden');
+        }
+
+        async function saveHostel(e) {
+            e.preventDefault();
+            const id = document.getElementById('hostelFormId').value;
+            const payload = {
+                name: document.getElementById('formHostelName').value.trim(),
+                campus_location: document.getElementById('formHostelLocation').value.trim(),
+                gender_type: document.getElementById('formHostelGender').value
+            };
+            const url = id ? `/api/hostels/${id}` : '/api/hostels';
+            const method = id ? 'PUT' : 'POST';
+
+            try {
+                const res = await fetch(url, {
+                    method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    alert("Error: " + (data.error || "Could not save hostel"));
+                    return;
+                }
+                closeHostelFormModal();
+                await loadHostels();
+                await loadRooms();
+            } catch (err) {
+                alert("Network error while saving hostel.");
+            }
+        }
+
+        async function deleteHostel(id) {
+            const hostel = allHostels.find(h => h.id === id);
+            const label = hostel ? hostel.name : 'this hostel';
+            if (!confirm(`Are you sure you want to delete ${label}? All rooms and bookings in this hostel will also be removed.`)) return;
+            try {
+                const res = await fetch(`/api/hostels/${id}`, { method: 'DELETE' });
+                const data = await res.json();
+                if (!res.ok) {
+                    alert("Delete failed: " + (data.error || "Unknown error"));
+                    return;
+                }
+                await loadHostels();
+                await loadRooms();
+            } catch (err) {
+                alert("Network error while deleting hostel.");
+            }
+        }
+
+        function closeHostelFormModal() {
+            document.getElementById('hostelFormModal').classList.add('hidden');
         }
 
         function renderRoomCard(r, isAdminView, isHexStudent = false) {
@@ -1429,6 +1582,7 @@
             if (e.key === 'Escape') {
                 closeBookingModal();
                 closeAdminModal();
+                closeHostelFormModal();
                 closeAuthModal();
                 closeReceiptModal();
             }

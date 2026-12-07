@@ -27,6 +27,68 @@ app.get('/api/hostels', async (req, res) => {
     }
 });
 
+// Add a new hostel (Create)
+app.post('/api/hostels', async (req, res) => {
+    try {
+        const { name, campus_location, gender_type } = req.body;
+        if (!name || !campus_location) {
+            return res.status(400).json({ error: "Hostel name and campus location are required." });
+        }
+        const validGenders = ['MALE', 'FEMALE', 'MIXED'];
+        const cleanGender = validGenders.includes(gender_type) ? gender_type : 'MIXED';
+        const result = await db.run(
+            `INSERT INTO hostels (name, campus_location, gender_type) VALUES (?, ?, ?)`,
+            [name.trim(), campus_location.trim(), cleanGender]
+        );
+        const created = await db.get(`SELECT * FROM hostels WHERE id = ?`, [result.lastID]);
+        res.status(201).json(created);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// Edit an existing hostel (Update)
+app.put('/api/hostels/:id', async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { name, campus_location, gender_type } = req.body;
+        if (!name || !campus_location) {
+            return res.status(400).json({ error: "Hostel name and campus location are required." });
+        }
+        const validGenders = ['MALE', 'FEMALE', 'MIXED'];
+        const cleanGender = validGenders.includes(gender_type) ? gender_type : 'MIXED';
+        const result = await db.run(
+            `UPDATE hostels SET name = ?, campus_location = ?, gender_type = ? WHERE id = ?`,
+            [name.trim(), campus_location.trim(), cleanGender, id]
+        );
+        if (result.changes === 0) {
+            return res.status(404).json({ error: "Hostel not found." });
+        }
+        const updated = await db.get(`SELECT * FROM hostels WHERE id = ?`, [id]);
+        res.json(updated);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// Delete a hostel and its dependent rooms/bookings/payments/appointments (Delete)
+app.delete('/api/hostels/:id', async (req, res) => {
+    try {
+        const { id } = req.params;
+        await db.run(`DELETE FROM payments WHERE booking_id IN (SELECT id FROM bookings WHERE room_id IN (SELECT id FROM rooms WHERE hostel_id = ?))`, [id]);
+        await db.run(`DELETE FROM bookings WHERE room_id IN (SELECT id FROM rooms WHERE hostel_id = ?)`, [id]);
+        await db.run(`DELETE FROM appointments WHERE hostel_id = ?`, [id]);
+        await db.run(`DELETE FROM rooms WHERE hostel_id = ?`, [id]);
+        const result = await db.run(`DELETE FROM hostels WHERE id = ?`, [id]);
+        if (result.changes === 0) {
+            return res.status(404).json({ error: "Hostel not found." });
+        }
+        res.json({ message: "Hostel deleted successfully." });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
 // List all registered students / users
 app.get('/api/users', async (req, res) => {
     try {
@@ -154,6 +216,7 @@ app.put('/api/rooms/:id', async (req, res) => {
 app.delete('/api/rooms/:id', async (req, res) => {
     try {
         const { id } = req.params;
+        await db.run(`DELETE FROM payments WHERE booking_id IN (SELECT id FROM bookings WHERE room_id = ?)`, [id]);
         await db.run(`DELETE FROM bookings WHERE room_id = ?`, [id]);
         const result = await db.run(`DELETE FROM rooms WHERE id = ?`, [id]);
         if (result.changes === 0) {
