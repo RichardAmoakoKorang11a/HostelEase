@@ -458,7 +458,8 @@ app.get('/api/health', async (req, res) => {
                 { id: '5240101412', name: 'Adjei Douglas', branch: 'feature/srs-qa-testing-douglas' },
                 { id: '5240101413', name: 'Richard Amoako Korang', branch: 'main (Project Lead & Integrator)' },
                 { id: '5240101414', name: 'Ibrahim Mohammed', branch: 'feature/architecture-uml-ibrahim' },
-                { id: '5240101415', name: 'Sandra Otu', branch: 'feature/frontend-ui-sandra' }
+                { id: '5240101415', name: 'Sandra Otu', branch: 'feature/frontend-ui-sandra' },
+                { id: '5240101416', name: 'Stephen Diab Junior', branch: 'feature/hostel-crud-stephen' }
             ]
         });
     } catch (err) {

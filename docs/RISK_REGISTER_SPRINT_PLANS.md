@@ -9,6 +9,7 @@
 3. **Richard Amoako Korang** (Index No: 5240101413)
 4. **Ibrahim Mohammed** (Index No: 5240101414)
 5. **Sandra Otu** (Index No: 5240101415)
+6. **Stephen Diab Junior** (Index No: 5240101416)
 
 ---
 
@@ -22,6 +23,7 @@ To meet the course requirement of rotating roles every 3 weeks among all team me
 | **Adjei Douglas** | 5240101412 | QA & Tester Lead | Documentation Lead | Lead Developer |
 | **Ibrahim Mohammed** | 5240101414 | Database & Architecture Lead | QA & Tester Lead | Documentation Lead |
 | **Sandra Otu** | 5240101415 | Documentation Lead | Project Manager (PM) | Frontend & Release Lead |
+| **Stephen Diab Junior** | 5240101416 | UI/UX & Requirements Support | API Integration & Testing Support | Hostel Management & Deployment Lead |
 
 ---
 

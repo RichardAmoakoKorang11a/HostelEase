@@ -9,6 +9,7 @@
 3. **Richard Amoako Korang** (Index No: 5240101413) – Project Lead
 4. **Ibrahim Mohammed** (Index No: 5240101414)
 5. **Sandra Otu** (Index No: 5240101415)
+6. **Stephen Diab Junior** (Index No: 5240101416)
 
 ---
 

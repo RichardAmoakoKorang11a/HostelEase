@@ -45,7 +45,8 @@ db.serialize(() => {
         ['5240101412', 'Adjei Douglas', '5240101412@campus.edu', '+233240000002', 'STUDENT'],
         ['5240101413', 'Richard Amoako Korang', 'ramoako300@gmail.com', '+233551430412', 'LEAD_DEV'],
         ['5240101414', 'Ibrahim Mohammed', '5240101414@campus.edu', '+233240000004', 'STUDENT'],
-        ['5240101415', 'Sandra Otu', '5240101415@campus.edu', '+233240000005', 'STUDENT']
+        ['5240101415', 'Sandra Otu', '5240101415@campus.edu', '+233240000005', 'STUDENT'],
+        ['5240101416', 'Stephen Diab Junior', '5240101416@campus.edu', '+233240000006', 'STUDENT']
     ];
 
     group2Members.forEach(([id, name, email, phone, role]) => {

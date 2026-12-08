@@ -9,6 +9,7 @@
 3. **Richard Amoako Korang** (`5240101413`) – Project Lead
 4. **Ibrahim Mohammed** (`5240101414`) – Architecture & Sprint Modeling Lead
 5. **Sandra Otu** (`5240101415`)
+6. **Stephen Diab Junior** (`5240101416`)
 
 > **Pull Request Scope:** Design 7 Visual UML Architectural Models in Mermaid & SVG, define architectural invariants, and formulate 4-point Risk Register and Sprint Plans.
 

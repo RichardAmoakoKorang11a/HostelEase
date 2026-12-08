@@ -10,6 +10,7 @@
 3. **Osei Sarfo Raphael** (Index No: `5240101411`) – Lead Developer
 4. **Ibrahim Mohammed** (Index No: `5240101414`) – Architecture Lead
 5. **Sandra Otu** (Index No: `5240101415`) – Documentation & Release Lead
+6. **Stephen Diab Junior** (Index No: `5240101416`) – Hostel CRUD & Deployment Lead
 
 ---
 

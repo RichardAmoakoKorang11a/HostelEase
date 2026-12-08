@@ -9,6 +9,7 @@
 3. **Richard Amoako Korang** (Index No: 5240101413)
 4. **Ibrahim Mohammed** (Index No: 5240101414)
 5. **Sandra Otu** (Index No: 5240101415)
+6. **Stephen Diab Junior** (Index No: 5240101416)
 
 ---
 
@@ -20,7 +21,7 @@
 | **2:00 - 4:00** | **Slide 3–4: Architecture & Design** | Walkthrough of IEEE 830 SRS (Unit 3), UML Class and Sequence diagrams (Unit 4), MVC & Strategy pattern (Unit 5). | **Sandra Otu** (5240101415) |
 | **4:00 - 6:30** | **Slide 5–6: LIVE SYSTEM DEMO** | Live execution: Room selection, 15-minute concurrency lock countdown, Paystack Sandbox Mobile Money payment, SMS ticket generation. | **Osei Sarfo Raphael** (5240101411) |
 | **6:30 - 8:30** | **Slide 7–8: Testing & QA** | Running Jest tests live (`npm test`), explaining race-condition prevention, equivalence partitioning, and boundary testing (Unit 7). | **Adjei Douglas** (5240101412) |
-| **8:30 - 10:00** | **Slide 9–10: Project Management & Trends** | Sprint velocity, 3-week role rotation, Risk Register mitigation (Unit 9), and Cloud/PWA readiness (Unit 10). Q&A handoff. | **Ibrahim Mohammed** (5240101414) |
+| **8:30 - 10:00** | **Slide 9–10: Project Management, Hostel CRUD & Trends** | Sprint velocity, 3-week role rotation, Risk Register mitigation (Unit 9), Hostel CRUD & Deployment readiness (Unit 10). Q&A handoff. | **Ibrahim Mohammed** (5240101414) & **Stephen Diab Junior** (5240101416) |
 
 ### 1.2 Speaker Handover Protocol & Demo Rehearsal Checklist
 *Coordinated by Frontend & Release Lead: Sandra Otu (Student ID: 5240101415) - Unit 4, 8 & 10*
@@ -75,3 +76,11 @@
 **Course Units Linked:** **Unit 4 (UML Diagrams)** & **Unit 10 (Emerging Trends in Software Engineering)**  
 
 > *"Developing the UML diagrams (Unit 4) taught me that visual system modeling serves as the vital architectural blueprint of software engineering. Constructing the Sequence Diagram was instrumental in coordinating our frontend state transitions with asynchronous Paystack webhooks and SMS gateways. When I rotated into the Project Manager role in Sprint 2, the UML Use Case and Activity diagrams served as the single source of truth during sprint planning. In Sprint 3, addressing Unit 10 (Emerging Trends), I evaluated progressive web app (PWA) caching and containerization strategies to ensure students with unstable campus Wi-Fi can still present their digital allocation slips offline to hall porters. This project provided an invaluable end-to-end perspective on the entire software lifecycle."*
+
+---
+
+### Member 6: Stephen Diab Junior (Index No: 5240101416)
+**Assigned Roles:** UI/UX & Requirements Support (Sprint 1), API Integration & Testing Support (Sprint 2), Hostel Management & Deployment Lead (Sprint 3)  
+**Course Units Linked:** **Unit 5 (Software Design Principles & Patterns)** & **Unit 10 (Emerging Trends in Software Engineering)**  
+
+> *"Contributing to HostelEase across three rotational sprints reinforced how modular REST API design (Unit 5) and modern deployment practices (Unit 10) work together in a real campus system. In Sprint 1 and Sprint 2, I supported requirements validation, appointment scheduling workflows, and end-to-end API integration testing across student and admin portals. Taking over as Hostel Management & Deployment Lead in Sprint 3, I implemented full Hostel CRUD management (`POST/PUT/DELETE /api/hostels` with cascading foreign-key cleanup in SQLite) and helped verify LAN/HTTPS deployment readiness for live multi-device demonstrations."*

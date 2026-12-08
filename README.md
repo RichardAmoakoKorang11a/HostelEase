@@ -13,6 +13,7 @@
 3. **Richard Amoako Korang** (Index No: `5240101413`) – Project Lead
 4. **Ibrahim Mohammed** (Index No: `5240101414`)
 5. **Sandra Otu** (Index No: `5240101415`)
+6. **Stephen Diab Junior** (Index No: `5240101416`)
 
 ---
 
@@ -65,6 +66,7 @@ This project systematically incorporates each unit from the Software Engineering
 | **Adjei Douglas** | 5240101412 | QA & Tester Lead | Documentation Lead | Lead Developer |
 | **Ibrahim Mohammed** | 5240101414 | Database & Architecture Lead | QA & Tester Lead | Documentation Lead |
 | **Sandra Otu** | 5240101415 | Documentation Lead | Project Manager (PM) | Frontend & Release Lead |
+| **Stephen Diab Junior** | 5240101416 | UI/UX & Requirements Support | API Integration & Testing Support | Hostel Management & Deployment Lead |
 
 ---
 
@@ -267,6 +269,7 @@ As Project Lead, **Richard Amoako Korang (`5240101413`)** manages the core **`ma
 | **Adjei Douglas** | `5240101412` | [`feature/srs-qa-testing-douglas`](https://github.com/RichardAmoakoKorang11a/HostelEase/tree/feature/srs-qa-testing-douglas) | [**PR #2:**](https://github.com/RichardAmoakoKorang11a/HostelEase/pull/2) IEEE 830 SRS, IEEE 829 Test Plan, and Automated Jest Test Suite (`TC-01`–`TC-05`) (Unit 3 & 7) | [**MERGED #2**](https://github.com/RichardAmoakoKorang11a/HostelEase/pull/2) ✅ |
 | **Ibrahim Mohammed** | `5240101414` | [`feature/architecture-uml-ibrahim`](https://github.com/RichardAmoakoKorang11a/HostelEase/tree/feature/architecture-uml-ibrahim) | [**PR #3:**](https://github.com/RichardAmoakoKorang11a/HostelEase/pull/3) 7 UML Architectural Models, Risk Register, and 3-Sprint Plans (Unit 4, 5 & 9) | [**MERGED #3**](https://github.com/RichardAmoakoKorang11a/HostelEase/pull/3) ✅ |
 | **Sandra Otu** | `5240101415` | [`feature/frontend-ui-sandra`](https://github.com/RichardAmoakoKorang11a/HostelEase/tree/feature/frontend-ui-sandra) | [**PR #4:**](https://github.com/RichardAmoakoKorang11a/HostelEase/pull/4) Standalone Offline CSS, Architecture Studio, 10-Min Demo Guide, and Unit Reflections (Unit 4, 8 & 10) | [**MERGED #4**](https://github.com/RichardAmoakoKorang11a/HostelEase/pull/4) ✅ |
+| **Stephen Diab Junior** | `5240101416` | `feature/hostel-crud-stephen` | Hostel CRUD Management (Add/Edit/Delete Hostels), Appointment Validation & Deployment Readiness (Unit 5 & 10) | **ACTIVE** ✅ |
 | **Richard Amoako Korang** | `5240101413` | **`main` (Default Branch)** | **Project Lead:** Express REST API, Concurrency Engine, Gateways & Merged PR Releases | **ACTIVE** 🚀 |
 
 See also: [`CONTRIBUTORS.md`](CONTRIBUTORS.md) for the full Group 2 contributor roster.

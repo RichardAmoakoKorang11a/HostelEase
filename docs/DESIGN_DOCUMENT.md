@@ -10,6 +10,7 @@
 3. **Richard Amoako Korang** (Index No: `5240101413`) – Project Lead / PM
 4. **Ibrahim Mohammed** (Index No: `5240101414`) – Architecture & Database Lead
 5. **Sandra Otu** (Index No: `5240101415`) – Documentation & Frontend Lead
+6. **Stephen Diab Junior** (Index No: `5240101416`) – Hostel CRUD & Deployment Lead
 
 ---
 
