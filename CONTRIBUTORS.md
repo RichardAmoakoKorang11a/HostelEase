@@ -7,4 +7,4 @@
 | [@osei65631-eng](https://github.com/osei65631-eng) | Adjei Douglas | `5240101412` | QA & Tester Lead | Documentation Lead | Lead Developer |
 | [@Raphinha-max](https://github.com/Raphinha-max) | Osei Sarfo Raphael | `5240101411` | Lead Developer | DevOps & Security Lead | Project Manager |
 | [@Sandra2470](https://github.com/Sandra2470) | Sandra Otu | `5240101415` | Documentation Lead | Project Manager | Frontend & Release Lead |
-| — | Stephen Diab Junior | `5240101416` | UI/UX & Requirements Support | API Integration & Testing Support | Hostel Management & Deployment Lead |
+| [@Stephen-1416](https://github.com/Stephen-1416) | Stephen Diab Junior | `5240101416` | UI/UX & Requirements Support | API Integration & Testing Support | Hostel Management & Deployment Lead |
