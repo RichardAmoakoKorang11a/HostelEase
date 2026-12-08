@@ -5,7 +5,7 @@
 
 > **Final Group Project Submission for Software Engineering (Units 1–10)**  
 > **Repository:** [https://github.com/RichardAmoakoKorang11a/HostelEase](https://github.com/RichardAmoakoKorang11a/HostelEase)  
-> **Group:** Group 2  
+> **Group:** Group 2 (6 Members)  
 
 ### Team Roster (Group 2):
 1. **Osei Sarfo Raphael** (Index No: `5240101411`)
