@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "Campus Hostel Booking & Reservation System - Group Project",
   "main": "src/server.js",
+  "engines": {
+    "node": "20.18.0"
+  },
   "scripts": {
     "start": "node src/server.js",
     "test": "jest tests/booking.test.js"
