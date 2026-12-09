@@ -468,14 +468,19 @@ app.get('/api/health', async (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
-const server = app.listen(PORT, '0.0.0.0', () => {
-    console.log(`HostelEase server running at http://localhost:${PORT}`);
-});
+db.ready.then(() => {
+    const server = app.listen(PORT, '0.0.0.0', () => {
+        console.log(`HostelEase server running at http://localhost:${PORT}`);
+    });
 
-server.on('error', (err) => {
-    if (err.code === 'EADDRINUSE') {
-        console.warn(`HostelEase: Port ${PORT} is already in use by an active server instance.`);
-    } else {
-        console.error("Server runtime error:", err);
-    }
+    server.on('error', (err) => {
+        if (err.code === 'EADDRINUSE') {
+            console.warn(`HostelEase: Port ${PORT} is already in use by an active server instance.`);
+        } else {
+            console.error("Server runtime error:", err);
+        }
+    });
+}).catch((err) => {
+    console.error("Failed to initialize database before server start:", err);
+    process.exit(1);
 });
