@@ -8,3 +8,5 @@
 | [@Raphinha-max](https://github.com/Raphinha-max) | Osei Sarfo Raphael | `5240101411` | Lead Developer | DevOps & Security Lead | Project Manager |
 | [@Sandra2470](https://github.com/Sandra2470) | Sandra Otu | `5240101415` | Documentation Lead | Project Manager | Frontend & Release Lead |
 | [@Stephen-1416](https://github.com/Stephen-1416) | Stephen Diab Junior | `5240101416` | UI/UX & Requirements Support | API Integration & Testing Support | Hostel Management & Deployment Lead |
+
+*Pull Request #5: Hostel CRUD Management (POST/PUT/DELETE /api/hostels) & Deployment Readiness verified by Stephen Diab Junior (5240101416).*
