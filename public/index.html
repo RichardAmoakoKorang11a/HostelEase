@@ -73,10 +73,13 @@
                         </div>
                         <div class="mb-3">
                             <label for="regAccountType" class="auth-label">Account Type</label>
-                            <select id="regAccountType" class="auth-input">
+                            <select id="regAccountType" class="auth-input" onchange="toggleRegAdminNotice()">
                                 <option value="STUDENT" selected>Student</option>
-                                <option value="ADMIN">Admin</option>
+                                <option value="ADMIN">Admin (Requires Lead Admin Approval)</option>
                             </select>
+                            <p id="regAdminNotice" class="hidden text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mt-1.5">
+                                ⏳ Admin accounts require approval from the Lead Admin before you can access the Admin Page.
+                            </p>
                         </div>
                         <div class="auth-row-2 mb-4">
                             <div>
@@ -383,6 +386,21 @@
     </header>
 
     <main class="max-w-6xl mx-auto px-4 py-8">
+        <!-- Pending Admin Access Requests (Lead Admin Approval Queue) -->
+        <section id="pendingAdminSection" class="mb-8 bg-amber-50 border border-amber-200 rounded-xl p-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-3">
+                <div class="flex items-center gap-2">
+                    <h2 class="text-lg font-bold text-gray-800">🛡️ Pending Admin Access Requests</h2>
+                    <span id="pendingAdminCountBadge" class="text-xs font-bold bg-amber-200 text-amber-900 px-2.5 py-0.5 rounded-full">0 Pending</span>
+                </div>
+                <button onclick="loadPendingAdmins()" class="bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+                    🔄 Refresh Requests
+                </button>
+            </div>
+            <p class="text-xs text-gray-600 mb-3">Users who registered selecting <strong>Admin</strong> must be approved here before they can access the Admin Page.</p>
+            <div id="pendingAdminsList" class="space-y-2 text-xs text-gray-600">Loading pending requests...</div>
+        </section>
+
         <!-- Campus Hostels Management -->
         <div class="mb-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
@@ -1035,11 +1053,13 @@
                         </button>
                     `;
                 }
+                loadPendingAdmins();
             } else {
                 if (portalHub) portalHub.classList.add('hidden');
                 if (appDashboard) appDashboard.classList.add('hidden');
                 if (studentPage) studentPage.classList.remove('hidden');
-                if (studentHeaderName) studentHeaderName.innerText = `${currentUser.full_name} (${currentUser.student_id})`;
+                const pendingSuffix = currentUser.role === 'PENDING_ADMIN' ? ' — ⏳ Admin Pending Approval' : '';
+                if (studentHeaderName) studentHeaderName.innerText = `${currentUser.full_name} (${currentUser.student_id})${pendingSuffix}`;
                 if (backToHubBtn) {
                     if (adminUser) backToHubBtn.classList.remove('hidden');
                     else backToHubBtn.classList.add('hidden');
@@ -1254,7 +1274,9 @@
 
             if (requestedPortal === 'admin' && !isUserAdmin(matched)) {
                 if (errorBox) {
-                    errorBox.innerText = 'Access denied: Only the Administrator can sign into the Admin Page.';
+                    errorBox.innerText = matched.role === 'PENDING_ADMIN'
+                        ? 'Pending Approval: Your Admin account request is awaiting Lead Admin approval.'
+                        : 'Access denied: Only the Administrator can sign into the Admin Page.';
                     errorBox.classList.remove('hidden');
                 }
                 return;
@@ -1316,6 +1338,17 @@
                     return;
                 }
                 allUsers.push(data);
+                if (data.role === 'PENDING_ADMIN' || data.pendingApproval) {
+                    currentUser = null;
+                    localStorage.removeItem('hostelease_current_user');
+                    toggleAuthMode('login');
+                    const loginErr = document.getElementById('loginErrorBox');
+                    if (loginErr) {
+                        loginErr.innerText = '⏳ Admin request submitted! The Lead Admin must approve your request before you can access the Admin Page.';
+                        loginErr.classList.remove('hidden');
+                    }
+                    return;
+                }
                 currentUser = data;
                 activePortal = isUserAdmin(data) ? 'hub' : 'student';
                 localStorage.setItem('hostelease_current_user', JSON.stringify(currentUser));
@@ -1330,6 +1363,88 @@
                     btn.disabled = false;
                     btn.innerText = 'Create Account';
                 }
+            }
+        }
+
+        function toggleRegAdminNotice() {
+            const sel = document.getElementById('regAccountType');
+            const notice = document.getElementById('regAdminNotice');
+            if (!sel || !notice) return;
+            if (sel.value === 'ADMIN') notice.classList.remove('hidden');
+            else notice.classList.add('hidden');
+        }
+
+        async function loadPendingAdmins() {
+            const listEl = document.getElementById('pendingAdminsList');
+            const badgeEl = document.getElementById('pendingAdminCountBadge');
+            if (!listEl) return;
+            try {
+                const res = await fetch('/api/users/pending-admins');
+                const rows = await res.json();
+                if (badgeEl) badgeEl.innerText = `${rows.length} Pending`;
+                if (!rows.length) {
+                    listEl.innerHTML = '<p class="text-gray-500 italic">No pending admin requests at the moment.</p>';
+                    return;
+                }
+                listEl.innerHTML = rows.map(u => `
+                    <div class="bg-white border border-amber-200 rounded-lg px-4 py-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                        <div>
+                            <p class="font-bold text-gray-800 text-sm">${u.full_name} <span class="text-xs font-normal text-gray-500">(${u.student_id})</span></p>
+                            <p class="text-xs text-gray-600">${u.email} &bull; ${u.phone}</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="approveAdminRequest(${u.id}, '${u.full_name.replace(/'/g, "\\'")}')" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
+                                ✅ Approve Admin
+                            </button>
+                            <button onclick="rejectAdminRequest(${u.id}, '${u.full_name.replace(/'/g, "\\'")}')" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
+                                ❌ Reject
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                listEl.innerHTML = '<p class="text-red-500">Failed to load pending admin requests.</p>';
+            }
+        }
+
+        async function approveAdminRequest(userId, fullName) {
+            if (!currentUser || !isUserAdmin(currentUser)) {
+                return alert('Access denied: Only an authorized Admin can approve requests.');
+            }
+            if (!confirm(`Approve ${fullName} as an Admin? They will gain access to the Admin Page.`)) return;
+            try {
+                const res = await fetch(`/api/users/${userId}/approve-admin`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ requesterId: currentUser.id })
+                });
+                const data = await res.json();
+                if (!res.ok) return alert(data.error || 'Failed to approve admin request.');
+                await loadPendingAdmins();
+                await loadUsers();
+                alert(`${fullName} has been approved and can now access the Admin Page.`);
+            } catch (e) {
+                alert('Error approving request: ' + e.message);
+            }
+        }
+
+        async function rejectAdminRequest(userId, fullName) {
+            if (!currentUser || !isUserAdmin(currentUser)) {
+                return alert('Access denied: Only an authorized Admin can reject requests.');
+            }
+            if (!confirm(`Reject ${fullName}'s Admin request? Their account will remain a Student account.`)) return;
+            try {
+                const res = await fetch(`/api/users/${userId}/reject-admin`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ requesterId: currentUser.id })
+                });
+                const data = await res.json();
+                if (!res.ok) return alert(data.error || 'Failed to reject admin request.');
+                await loadPendingAdmins();
+                await loadUsers();
+            } catch (e) {
+                alert('Error rejecting request: ' + e.message);
             }
         }
 

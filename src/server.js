@@ -89,6 +89,10 @@ app.delete('/api/hostels/:id', async (req, res) => {
     }
 });
 
+function isAuthorizedAdmin(user) {
+    return Boolean(user && (user.role === 'LEAD_DEV' || user.role === 'ADMIN' || user.student_id === '5240101413'));
+}
+
 // List all registered students / users
 app.get('/api/users', async (req, res) => {
     try {
@@ -99,7 +103,22 @@ app.get('/api/users', async (req, res) => {
     }
 });
 
-// Register a new student or admin account
+// List pending admin access requests
+app.get('/api/users/pending-admins', async (req, res) => {
+    try {
+        const pending = await db.all(
+            `SELECT id, student_id, full_name, email, phone, role, created_at
+             FROM users
+             WHERE role = 'PENDING_ADMIN'
+             ORDER BY created_at DESC`
+        );
+        res.json(pending);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// Register a new student or admin account (Admin requests require Lead Admin approval)
 app.post('/api/users/register', async (req, res) => {
     try {
         const { full_name, student_id, email, phone, role } = req.body;
@@ -109,7 +128,8 @@ app.post('/api/users/register', async (req, res) => {
         const cleanEmail = email.trim().toLowerCase();
         const cleanId = (student_id && student_id.trim()) || `STU${Date.now().toString().slice(-6)}`;
         const cleanPhone = (phone && phone.trim()) || '+233240000000';
-        const cleanRole = (role === 'ADMIN' || role === 'STUDENT') ? role : 'STUDENT';
+        const requestedAdmin = role === 'ADMIN';
+        const cleanRole = requestedAdmin ? 'PENDING_ADMIN' : 'STUDENT';
 
         const existing = await db.get(`SELECT id FROM users WHERE LOWER(email) = ? OR student_id = ?`, [cleanEmail, cleanId]);
         if (existing) {
@@ -121,7 +141,91 @@ app.post('/api/users/register', async (req, res) => {
             [cleanId, full_name.trim(), cleanEmail, cleanPhone, cleanRole]
         );
         const created = await db.get(`SELECT id, student_id, full_name, email, phone, role FROM users WHERE id = ?`, [result.lastID]);
-        res.status(201).json(created);
+
+        if (requestedAdmin) {
+            const adminEmail = process.env.ADMIN_EMAIL || 'ramoako300@gmail.com';
+            const adminPhones = [...new Set([process.env.ADMIN_PHONE || '+233551430412', process.env.ADMIN_PHONE_ALT].filter(Boolean))];
+            Promise.allSettled([
+                emailService.sendEmail({
+                    to: adminEmail,
+                    subject: `[HostelEase Admin Alert] New Admin Access Request (${created.full_name})`,
+                    text: `Hello Admin,\n\n${created.full_name} (${created.email}, ${created.phone}) has registered and requested Admin access.\n\nPlease sign into the HostelEase Admin Page to approve or reject this request.`
+                }),
+                ...adminPhones.map(p => smsService.sendSMS(
+                    p,
+                    `HostelEase ADMIN: ${created.full_name} (${created.email}) requested Admin access. Open Admin Page to approve.`
+                ))
+            ]).catch(err => console.error('Admin request alert error:', err.message));
+        }
+
+        res.status(201).json({
+            ...created,
+            pendingApproval: requestedAdmin,
+            message: requestedAdmin
+                ? "Your Admin access request has been submitted and is awaiting Lead Admin approval."
+                : "Account created successfully."
+        });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// Approve a pending Admin access request (Authorized Admin only)
+app.post('/api/users/:id/approve-admin', async (req, res) => {
+    try {
+        const { requesterId } = req.body || {};
+        const requester = requesterId
+            ? await db.get(`SELECT id, student_id, role FROM users WHERE id = ?`, [requesterId])
+            : null;
+        if (!isAuthorizedAdmin(requester)) {
+            return res.status(403).json({ error: "Forbidden: Only an authorized Admin can approve admin requests." });
+        }
+
+        const target = await db.get(`SELECT id, student_id, full_name, email, phone, role FROM users WHERE id = ?`, [req.params.id]);
+        if (!target) {
+            return res.status(404).json({ error: "User not found." });
+        }
+
+        await db.run(`UPDATE users SET role = 'ADMIN' WHERE id = ?`, [target.id]);
+        const updated = await db.get(`SELECT id, student_id, full_name, email, phone, role FROM users WHERE id = ?`, [target.id]);
+
+        Promise.allSettled([
+            emailService.sendEmail({
+                to: updated.email,
+                subject: `[HostelEase] Your Admin Access Has Been Approved`,
+                text: `Hello ${updated.full_name},\n\nYour HostelEase Admin account request has been approved! You can now sign in and open the Admin Page.`
+            }),
+            smsService.sendSMS(
+                updated.phone,
+                `HostelEase: Hello ${updated.full_name}, your Admin access request has been APPROVED.`
+            )
+        ]).catch(err => console.error('Admin approval notify error:', err.message));
+
+        res.json({ ok: true, user: updated });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// Reject a pending Admin access request -> converts account to Student (Authorized Admin only)
+app.post('/api/users/:id/reject-admin', async (req, res) => {
+    try {
+        const { requesterId } = req.body || {};
+        const requester = requesterId
+            ? await db.get(`SELECT id, student_id, role FROM users WHERE id = ?`, [requesterId])
+            : null;
+        if (!isAuthorizedAdmin(requester)) {
+            return res.status(403).json({ error: "Forbidden: Only an authorized Admin can reject admin requests." });
+        }
+
+        const target = await db.get(`SELECT id, student_id, full_name, email, phone, role FROM users WHERE id = ?`, [req.params.id]);
+        if (!target) {
+            return res.status(404).json({ error: "User not found." });
+        }
+
+        await db.run(`UPDATE users SET role = 'STUDENT' WHERE id = ?`, [target.id]);
+        const updated = await db.get(`SELECT id, student_id, full_name, email, phone, role FROM users WHERE id = ?`, [target.id]);
+        res.json({ ok: true, user: updated });
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
